@@ -22,7 +22,7 @@ structure here is Introduction, Methods, Results, Discussion; the Cell Press
 form (a summary of 150 words, highlights, STAR Methods after the Discussion)
 is applied at submission and is listed in the notes at the end.
 
-Reference model version 4.70.0 (`src/organgrow/closed.py`). Every model number
+Reference model version 4.71.0 (`src/organgrow/closed.py`). Every model number
 quoted below is taken from `PAPER_NUMBERS.md`, which `make paper` regenerates
 with the version and commit that produced it, and is checked against the
 result files by `scripts/29_check_manuscript.py`. No model number in this file
@@ -145,7 +145,7 @@ would decide each.
 
 A functional unit is nucleated at a vascular tip $i$ at rate
 
-$$\lambda_i = \nu\, P_i\, (q_i - q_{\mathrm{set}})_+$$
+$$\lambda_i = \nu\, P_i\, (q_i - q_{\mathrm{set}})_+\, a_i$$
 
 where $P_i$ is the number of competent cells held at that tip, $q_i$ is the
 local perfusion per unit of tissue served by the tip, $q_{\mathrm{set}}$ is a
@@ -153,10 +153,15 @@ threshold below which no unit forms, $\nu$ is a rate constant, and
 $(\cdot)_+$ denotes the positive part. The law is local: no term in it refers
 to the state of the construct as a whole.
 
-Nucleation is bounded at each tip by three quantities, each of which can run
-out independently: the perfusion available per unit, the competent cells
-present, and the room to place a unit at least a minimum spacing
-$\lambda_{\min}$ from its neighbours. The law, the three bounds and the one
+Here $a_i$ is the probability that a site drawn around the tip is free. The
+three factors after the rate constant are the three bounds, and each can run
+out independently: the competent cells present, the perfusion available per
+unit, and the room to place a unit. Room is not a parameter. Placements are
+attempted at the rate $\nu\, P_i\, (q_i - q_{\mathrm{set}})_+$; each attempt draws a
+site around the end of the tip and is accepted only if the site lies inside
+the domain and at least a minimum spacing $d_{\min}$ from every unit already
+present, and a refused attempt spends no progenitor. The accepted fraction is
+$a_i$. The law, the three bounds and the one
 property of Section 2.2 are drawn in Figure 1a to 1c.
 
 ### 2.2 The cell source

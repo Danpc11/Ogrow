@@ -144,30 +144,8 @@ def to_docx():
         return "pandoc is not installed, so supplement_A.docx was not built"
     subprocess.run(["pandoc", str(OUT), "-f", "markdown+superscript+tex_math_dollars",
                     "-t", "docx", "-o", str(DOCX), "--standalone"], check=True)
-    try:
-        from docx import Document
-        from docx.enum.section import WD_ORIENT
-        from docx.shared import Inches, Pt
-    except ImportError:
-        return ("wrote supplement_A.docx upright: `pip install python-docx` and run again "
-                "for the landscape layout the wide tables need")
-    d = Document(str(DOCX))
-    for sec in d.sections:
-        sec.orientation = WD_ORIENT.LANDSCAPE
-        sec.page_width, sec.page_height = Inches(11), Inches(8.5)
-        for m in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
-            setattr(sec, m, Inches(0.7))
-    for t in d.tables:
-        t.autofit = True
-        for row in t.rows:
-            for c in row.cells:
-                for p in c.paragraphs:
-                    p.paragraph_format.space_after = Pt(1)
-                    p.paragraph_format.space_before = Pt(1)
-                    for r in p.runs:
-                        r.font.size = Pt(7.5)
-    d.save(str(DOCX))
-    return "wrote manuscript/supplement_A.docx, landscape"
+    from organgrow.docxstyle import house_style
+    return "wrote " + house_style(DOCX, landscape=True, table_pt=7.5)
 
 
 if __name__ == "__main__":

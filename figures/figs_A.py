@@ -28,6 +28,14 @@ from organgrow import figstyle as F
 from organgrow.config import ROOT
 
 F.apply()
+# Arial throughout, as Cell Press asks of figures; Liberation Sans has the same
+# metrics and stands in on a machine without Arial, so the layout does not move
+matplotlib.rcParams["font.sans-serif"] = ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"]
+matplotlib.rcParams["text.color"] = matplotlib.rcParams["axes.labelcolor"] = "black"
+matplotlib.rcParams["xtick.color"] = matplotlib.rcParams["ytick.color"] = "black"
+# symbols and Greek letters in the same face as the text
+matplotlib.rcParams.update({"mathtext.fontset": "custom", "mathtext.rm": "sans",
+                            "mathtext.it": "sans:italic", "mathtext.bf": "sans:bold"})
 RES, OUT, SD = ROOT / "results", ROOT / "figures" / "out", ROOT / "source_data"
 OUT.mkdir(parents=True, exist_ok=True)
 SD.mkdir(parents=True, exist_ok=True)
@@ -165,11 +173,11 @@ def fig1():
     note(a, tip[0] + 0.20, tip[1] - 0.125, "units", "small")
     note(a, zc[0], 0.975, "one tip", "label")
     # the law
-    note(a, zc[0], 0.20, r"units formed per day  $=\ \nu\,P\,(q-q^{*})_{+}$", "label")
+    note(a, zc[0], 0.20, r"units formed per day  $=\ \nu\,P\,(q-q^{*})_{+}\,a$", "label")
     note(a, zc[0], 0.125, "until one of three runs out at the tip", "small", K["grey"])
     for x, s_, c_ in ((zc[0] - 0.33, "perfusion\n$q \\rightarrow q^{*}$", K["supply"]),
                       (zc[0], "progenitors\n$P \\rightarrow 0$", K["cells"]),
-                      (zc[0] + 0.33, "room\nno site left", K["room"])):
+                      (zc[0] + 0.33, "room\n$a \\rightarrow 0$", K["room"])):
         note(a, x, 0.035, s_, "small", c_, va="center", fontweight="bold")
 
     # B: a construct grown under the law
@@ -891,7 +899,7 @@ def abstract():
     for t_ in tips:
         cap(a, t_, 6, r=0.018, dot=0.005, rng=rng)
         units(a, (t_[0], t_[1] + 0.012), 2, r=0.032, size=0.008, rng=rng)
-    note(a, 0.5, 0.585, r"units form at a rate  $\nu\,P\,(q-q^{*})_{+}$  under constraints that act together",
+    note(a, 0.5, 0.585, r"units form at a rate  $\nu\,P\,(q-q^{*})_{+}\,a$  under constraints that act together",
          "small")
     cols = ((0.18, "perfusion", K["supply"], "liver-like", K["liver"], 0.92, "barely shrinks"),
             (0.50, "progenitors", K["cells"], "pancreas-like", K["pancreas"], 0.44, "shrinks in proportion"),

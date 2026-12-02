@@ -19,7 +19,7 @@ Ciudad Universitaria, Mexico City, Mexico
 
 Target journal: *Cell Systems*, Article. Order of sections as Cell Press sets it: Summary, Introduction, Results, Discussion with Limitations of the study, Resource availability, Figure legends, STAR Methods. Highlights, the eTOC paragraph and the graphical abstract are given first because the journal asks for them as separate files.
 
-Reference model version 4.70.0 (`src/organgrow/closed.py`). Every model number below is either held to the result files by `scripts/29_check_manuscript.py` or written between `auto:` markers by the script that computes it, so that no model number in this file is written by hand.
+Reference model version 4.71.0 (`src/organgrow/closed.py`). Every model number below is either held to the result files by `scripts/29_check_manuscript.py` or written between `auto:` markers by the script that computes it, so that no model number in this file is written by hand.
 
 ---
 
@@ -62,7 +62,7 @@ Here we take a different starting point. Instead of asking whether an organ meas
 
 ### A local nucleation law arrests growth without a global size variable
 
-We represent a growing tissue as functional units, such as lobules, nephrons, or acini, that form at the tips of a perfused branching tree inside a fixed domain (Figure 1A; STAR Methods). Each tip holds a pool of progenitors, $P$. Flow through the tree is solved for a fixed inlet pressure, with every unit a hydraulic load at its tip, and $q$ is the pressure that reaches a tip as a fraction of the inlet pressure. Because the flow through a unit is its conductance times that pressure, $q$ is equally the perfusion each unit at the tip receives, relative to what it would receive at the inlet. It is a hydraulic quantity: the model does not represent oxygen or any transported solute, and the threshold stands for whatever a unit requires of its perfusion. Units form at a tip at the rate $\nu P (q - q^{*})_{+}$, where $q^{*}$ is the perfusion a unit requires. Every new unit draws on the supply of its tip, so nucleation lowers $q$, and the tree sprouts toward tissue that is short of supply. Growth ends at a tip when one of three local resources is exhausted: perfusion per unit has fallen to the threshold, the progenitors are gone, or no free site remains within reach.
+We represent a growing tissue as functional units, such as lobules, nephrons, or acini, that form at the tips of a perfused branching tree inside a fixed domain (Figure 1A; STAR Methods). Each tip holds a pool of progenitors, $P$. Flow through the tree is solved for a fixed inlet pressure, with every unit a hydraulic load at its tip, and $q$ is the pressure that reaches a tip as a fraction of the inlet pressure. Because the flow through a unit is its conductance times that pressure, $q$ is equally the perfusion each unit at the tip receives, relative to what it would receive at the inlet. It is a hydraulic quantity: the model does not represent oxygen or any transported solute, and the threshold stands for whatever a unit requires of its perfusion. Units form at a tip at the rate $\nu P (q - q^{*})_{+}\,a$, where $q^{*}$ is the perfusion a unit requires and $a$ is the fraction of sites around the tip that are free, that is, inside the domain and at least a minimum distance from every unit already placed. Perfusion, progenitors, and space thus enter as factors of one rate: each modulates what the others can deliver, and nucleation stops at a tip when any one of them reaches zero. Every new unit draws on the supply of its tip, so nucleation lowers $q$, and the tree sprouts toward tissue that is short of supply. Growth ends at a tip when one of three local resources is exhausted: perfusion per unit has fallen to the threshold ($q \le q^{*}$), the progenitors are gone ($P = 0$), or no free site remains within reach ($a = 0$).
 
 Four parameters describe how the progenitor pool is maintained: whether the cell that forms a unit is spent in forming it, the size of the pool seeded, and the rates at which progenitors divide and are lost. We examine three settings, which we name for the tissues whose cell source they resemble (Figure 1; Table 1). In the liver-like source the cell is not spent, as hepatocytes are their own progenitors [16] and are renewed throughout life [17], and division balances loss. In the kidney-like source the cell is spent and the pool decays. In the pancreas-like source a small pool is spent and neither divides nor decays. The domain and every other parameter are the same for all three.
 
@@ -195,7 +195,7 @@ The authors declare no competing interests.
 
 **Figure 1. A local nucleation law arrests growth without a global size variable**
 
-(A) The model. Functional units (open circles) form at the tips of a perfused branching tree (purple) that grows in a fixed domain. Each tip holds a pool of progenitors (orange). Units form at the rate shown and stop when perfusion per unit, progenitors, or free sites run out at that tip.
+(A) The model. Functional units (open circles) form at the tips of a perfused branching tree (purple) that grows in a fixed domain. Each tip holds a pool of progenitors (orange). Units form at the rate shown, where $P$ is the progenitors at the tip, $q$ the perfusion per unit, $q^{*}$ its threshold, and $a$ the fraction of sites around the tip that are free; nucleation stops at a tip when any of the three factors reaches zero.
 (B) One liver-like construct at arrest, projected onto a plane; a single realization, whereas the text gives the mean of 24. Line width follows vessel radius.
 (C) Units over time for the three cell sources. Lines, mean of 24 seeds; bands, 10th to 90th percentile.
 (D) Progenitors relative to the pool seeded, as in (C).
@@ -256,7 +256,7 @@ Two constructs grown from identical parameters differ only by chance, as do the 
 | Glomerular number, tips, and cap size after nephron progenitor ablation | Cebrian et al. [5] | Figures 4 and 6 of that study |
 | Glomerular number and progenitor number after nephron progenitor ablation | Muthukrishnan et al. [6] | Figures 1 and 2 of that study |
 | **Software and algorithms** | | |
-| organgrow 4.70 (model, analysis, figures) | This paper | https://github.com/Danpc11/Ogrow; DOI to be added |
+| organgrow 4.71 (model, analysis, figures) | This paper | https://github.com/Danpc11/Ogrow; DOI to be added |
 | Python 3.9.6 | Python Software Foundation | https://www.python.org |
 | NumPy 1.26.4 | NumPy developers | https://numpy.org |
 | SciPy 1.13.1 | SciPy developers | https://scipy.org |
@@ -268,18 +268,11 @@ Two constructs grown from identical parameters differ only by chance, as do the 
 
 A functional unit is nucleated at a vascular tip $i$ at rate
 
-$$\lambda_i = \nu\, P_i\, (q_i - q_{\mathrm{set}})_+$$
+$$\lambda_i = \nu\, P_i\, (q_i - q^{*})_+\, a_i$$
 
-where $P_i$ is the number of competent cells held at that tip, $q_i$ is the pressure delivered at tip $i$ as a fraction of the inlet pressure, which is also the flow through each unit at that tip relative to the flow the same unit would draw at the inlet (defined below), $q_{\mathrm{set}}$ is a
-threshold below which no unit forms, $\nu$ is a rate constant, and
-$(\cdot)_+$ denotes the positive part. The law is local: no term in it refers
-to the state of the construct as a whole.
+where $P_i$ is the number of competent cells held at that tip, $q_i$ is the pressure delivered at tip $i$ as a fraction of the inlet pressure, which is also the flow through each unit at that tip relative to the flow the same unit would draw at the inlet (defined below), $q^{*}$ is a threshold below which no unit forms (`q_set` in the code and in the supplemental tables), $\nu$ is a rate constant, $(\cdot)_+$ denotes the positive part, and $a_i$ is the probability that a site drawn around the tip is free. The law is local: no term in it refers to the state of the construct as a whole.
 
-Nucleation is bounded at each tip by three quantities, each of which can run
-out independently: the perfusion available per unit, the competent cells
-present, and the room to place a unit at least a minimum spacing
-$\lambda_{\min}$ from its neighbours. The law, the three bounds and the one
-property of the cell source below are drawn in Figure 1A.
+The three factors after the rate constant are the three constraints, and each can reach zero independently: the competent cells present, the perfusion available per unit above the threshold, and the room to place a unit. The first two are state variables of the tip. The third is not a parameter and is not set by hand; it is a property of the tissue around the tip and is realized by the placement rule. Placements are attempted at the rate $\nu\, P_i\, (q_i - q^{*})_+$. On each day the number of attempts is a Poisson draw with that mean, capped at the number of progenitors present. Each attempt draws a site from an isotropic Gaussian centered on the end of the tip, with a standard deviation of 0.8 unit spacings, and the unit is placed only if the site lies inside the domain and at least a minimum spacing $d_{\min}$ from every unit already present. A refused attempt forms no unit and spends no progenitor. The accepted fraction is $a_i$, so the realized rate is the product above; $a_i$ falls as the neighborhood of a tip fills and is zero when no free site remains within reach. At arrest we estimate $a_i$ directly, from trial placements at each tip (Readouts, below). The law, the three constraints, and the one property of the cell source below are drawn in Figure 1A.
 
 #### The cell source
 
@@ -301,7 +294,7 @@ the loss rate: the liver-like source divides as fast as it is lost and holds
 its pool, while neither of the other two divides at all. Results treats
 the pair as one axis for that reason, and reports that it is the axis that
 most often decides which bound ends the growth. All runs use
-$\nu = 8$, $q_{\mathrm{set}} = 0.6$, and the same vascular and geometric
+$\nu = 8$, $q^{*} = 0.6$, and the same vascular and geometric
 settings.
 
 #### The vascular tree and its boundary condition
@@ -328,7 +321,7 @@ $$q_i = p_i / \Delta P .$$
 The flow through one unit at that tip is $p_i/R_u$, so $q_i$ is also that flow
 in units of $\Delta P/R_u$, the flow a unit would draw if it were connected
 directly to the inlet. The variable lies between 0 and 1 and is purely
-hydraulic: no solute is transported, and the threshold $q_{\mathrm{set}}$
+hydraulic: no solute is transported, and the threshold $q^{*}$
 stands for whatever a unit requires of its perfusion. The tree can also be
 driven with a fixed flow; results that depend on that choice are not part of
 this paper.
@@ -455,6 +448,8 @@ Every reported quantity is computed over 24 independent seeds of the stochastic 
 **Changes made in answer to the second review (version 4.69).** (1) The causal test asked for was run (`scripts/39_capacity.py`). Capacity is defined independently, by a source whose pool cannot run out. Changing the perfusion threshold moves size and capacity together and so tests little; changing the domain at a fixed pool moves the ratio without moving the size of a pool-limited source, and its elasticity follows the ratio. Figure 2D is redrawn on that axis. The numbers between markers in that paragraph are from a first run on Linux with 8 seeds; the stamped run replaces them, and the paragraph has to be reread against them. (2) Differential and effective elasticity are distinguished where the comparison with experiments begins. (3) "Perfusion-set size" is said to be an operational capacity, in Results, Discussion, Methods and Limitations. (4) The kidney extension is compared with a reduced model without the coupling. This also showed that the earlier text compared the mouse's tips with the model's tips that hold a cap; the tips of the whole tree fall less. Table 2 now gives both and calls the row approximated. (5) The supplement explains why the shares of the pool can add to more than one in a dividing source, is built by `scripts/31_build_supplement.py`, and is set in landscape. (6) Arrest has an operational definition. (7) `figures/figs_A.py` writes `FigA_manifest.json` with the version, commit and platform the figures were drawn from: the figure the reviewer found out of step with the text had been drawn on another machine.
 
 **Changes made in answer to the third review (version 4.70).** (1) The capacity is now measured with a pool of 52,000: at 26,000 the count was still rising with the pool, as the reviewer suspected. The stamped run then showed that it goes on rising at 104,000 (267, 308, 371 units), so there is no plateau within the range tried. The text was changed accordingly after stamping: the capacity is called a reference at a stated pool and not a ceiling, and "perfusion-set size" is no longer used. The check is reported in Methods and in Table S2, with the same count at twice the horizon. (2) The paragraph on capacity was rewritten for what the stamped run of version 4.69 gave, which differs from the first run on Linux: the pancreas-like source in the two domains moves in the predicted direction but its interval includes zero, while the kidney-like source in the two domains and the pancreas-like source across thresholds move detectably. The text now says that two of five within-source comparisons carry the result. Reread it against the stamped numbers of this version, because all ratios to capacity change with the new pool. (3) The reduced kidney model is compared with the coupled one by a paired difference with its interval. (4) The dominant bound is called a descriptive label. (5) The supplement numbers its tables in sequence whatever is present. (6) The graphical abstract is named as a separate file. Figures for submission come only from the stamping machine; `FigA_manifest.json` in the same folder must name that platform and the stamped commit.
+
+**Equation 1 and the space constraint (after stamping v4.70.1).** As first written, the law showed two of the three constraints: it gave the rate at which placements are attempted, and left the room to the text. It now carries the third factor, $a_i$, the probability that a site drawn around the tip is free. Nothing in the model or in any number changes: this is what the code already does (attempts at rate ν P (q − q*)₊, each accepted only on a free site) and what it already reports as the residual nucleation rate, ν P (q − q*)₊ p, in `closure_by_trials`. The minimum spacing is written $d_{\min}$, because $\lambda_{\min}$ clashed with the rate $\lambda_i$, and the threshold is written $q^{*}$ throughout, as in Results and the figures. Figure 1A and the graphical abstract show the same expression.
 
 **The title.** Changed to "Coupled local constraints modulate organ size and growth arrest". The Summary, the last two paragraphs of the Introduction, and the first and last paragraphs of the Discussion were rewritten to carry it: the constraints act together, they modulate where growth arrests and how size answers the pool, and no organ is of one kind only. The graded result of Figure 2D is what supports "modulate" in place of "determine".
 

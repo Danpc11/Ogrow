@@ -82,6 +82,9 @@ def main():
 
     print(f"wrote {dest.relative_to(ROOT)}"
           + ("  (with the notes section)" if keep else "  (notes removed)"))
+    # plain black text in Arial, as a submission system and most readers expect
+    from organgrow.docxstyle import house_style
+    print("  " + house_style(dest))
     return 0
 
 
